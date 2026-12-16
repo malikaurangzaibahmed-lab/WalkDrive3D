@@ -1,0 +1,23 @@
+config_version=5
+
+[application]
+config/name="WalkDrive3D"
+config/icon="res://assets/icons/walkdrive.svg"
+run/main_scene="res://scenes/MainWorld.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+window/size/mode=3
+window/size/resizable=true
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
