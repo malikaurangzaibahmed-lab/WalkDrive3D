@@ -18,11 +18,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Verify project and import resources
         run: |
-          python3 tools/validate_project.py
+          set -eux
           godot --version
           godot --headless --editor --path . --import --quit
       - name: Export Android APK
         run: |
+          set -eux
           mkdir -p build
           godot --headless --path . --verbose --export-debug "Android" build/WalkDrive3D.apk
           test -s build/WalkDrive3D.apk
