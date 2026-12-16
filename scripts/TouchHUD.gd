@@ -199,7 +199,7 @@ func _show_settings() -> void:
 
 func _set_quality(level: int, refresh: bool = true) -> void:
 	quality_level = clampi(level, 0, 2)
-	var scale := [0.75, 1.0, 1.15][quality_level]
+	var scale: float = [0.75, 1.0, 1.15][quality_level]
 	get_viewport().scaling_3d_scale = scale
 	game.save_backend.save_settings(muted, quality_level)
 	if refresh: _show_settings()
