@@ -4,6 +4,7 @@ on:
     branches: [ main, master ]
     paths:
       - WalkDrive3D_v12_VehicleComplete_Android_Fixed.zip
+      - .github/workflows/android-build.yml
   pull_request:
   workflow_dispatch:
 
