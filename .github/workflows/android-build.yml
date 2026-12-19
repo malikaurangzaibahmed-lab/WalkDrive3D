@@ -2,6 +2,8 @@ name: Build WalkDrive3D Android
 on:
   push:
     branches: [ main, master ]
+    paths:
+      - WalkDrive3D_v9_Perfected_Source.zip
   pull_request:
   workflow_dispatch:
 
@@ -54,6 +56,16 @@ jobs:
           EOF
       - name: Checkout project
         uses: actions/checkout@v4
+      - name: Load v9 ground-up project
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -s WalkDrive3D_v9_Perfected_Source.zip
+          mkdir -p /tmp/walkdrive-v9
+          unzip -q WalkDrive3D_v9_Perfected_Source.zip -d /tmp/walkdrive-v9
+          test -d /tmp/walkdrive-v9/WalkDrive3D
+          cp -a /tmp/walkdrive-v9/WalkDrive3D/. .
+          test -s project.godot
       - name: Verify project and import resources
         shell: bash
         run: |
