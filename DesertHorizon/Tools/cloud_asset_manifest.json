@@ -1,0 +1,13 @@
+{
+  "git_packs": [
+    {"name":"Kenney Racing","repo":"https://github.com/KenneyNL/Starter-Kit-Racing.git","destination":"Assets/_Project/Art/CloudFetched/KenneyRacing"},
+    {"name":"Kenney City Builder","repo":"https://github.com/KenneyNL/Starter-Kit-City-Builder.git","destination":"Assets/_Project/Art/CloudFetched/KenneyCityBuilder"},
+    {"name":"Vuena CC0 Characters","repo":"https://github.com/Vuena/free-low-poly-characters-cc0.git","destination":"Assets/_Project/Art/Characters/CloudFetched/Vuena"}
+  ],
+  "polyhaven": {
+    "api":"https://api.polyhaven.com",
+    "destination":"Assets/_Project/Art/CloudFetched/PolyHaven",
+    "textures":["sand_01","dirt","asphalt_track","road_damaged_2","mixed_rock_tiles"],
+    "hdris":["kloofendal_48d_partly_cloudy_puresky","glasshouse_sunset"]
+  }
+}
