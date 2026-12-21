@@ -1,0 +1,145 @@
+name: Desert Horizon - Cloud Asset Factory & Android Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_format:
+        description: APK for direct install or AAB for Play Store
+        required: true
+        default: apk
+        type: choice
+        options: [apk, aab]
+      fetch_cc0_assets:
+        description: Fetch CC0 assets before building
+        required: true
+        default: true
+        type: boolean
+      mixamo_pack_url:
+        description: Optional direct ZIP URL for additional character assets
+        required: false
+        default: ''
+        type: string
+      extra_assets_zip_url:
+        description: Optional direct ZIP URL for additional CC0 assets
+        required: false
+        default: ''
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'DesertHorizon/Assets/**'
+      - 'DesertHorizon/Packages/**'
+      - 'DesertHorizon/ProjectSettings/**'
+      - 'DesertHorizon/Tools/**'
+      - '.github/workflows/desert-horizon-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desert-horizon-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cloud-factory-android:
+    name: Cloud factory and Android ${{ inputs.build_format || 'apk' }} build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Validate Unity project foundation
+        working-directory: DesertHorizon
+        shell: bash
+        run: |
+          set -euo pipefail
+          for required in Assets Packages ProjectSettings; do
+            if [ ! -d "$required" ]; then
+              echo "::error::Missing Unity project directory: DesertHorizon/$required"
+              exit 1
+            fi
+          done
+          if ! find Assets -type f \\( -name '*.unity' -o -name '*.prefab' \\) -print -quit | grep -q .; then
+            echo "::error::No Unity scene or prefab found under DesertHorizon/Assets. The cloud overlay alone is not a complete game."
+            exit 1
+          fi
+
+      - name: Install asset factory dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender python3-pil python3-requests git
+          blender --version | head -n 1
+
+      - name: Fetch and optimize cloud assets
+        if: ${{ inputs.fetch_cc0_assets != false }}
+        working-directory: DesertHorizon
+        env:
+          MIXAMO_URL: ${{ inputs.mixamo_pack_url }}
+          EXTRA_URL: ${{ inputs.extra_assets_zip_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f Tools/cloud_asset_pipeline.py
+          args=()
+          if [ -n "$MIXAMO_URL" ]; then args+=(--mixamo-url "$MIXAMO_URL"); fi
+          if [ -n "$EXTRA_URL" ]; then args+=(--extra-zip-url "$EXTRA_URL"); fi
+          python3 Tools/cloud_asset_pipeline.py "${args[@]}"
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: DesertHorizon/Library
+          key: unity-6000.6.11f1-android-${{ hashFiles('DesertHorizon/Assets/**', 'DesertHorizon/Packages/**', 'DesertHorizon/ProjectSettings/**') }}
+          restore-keys: |
+            unity-6000.6.11f1-android-
+
+      - name: Build Android package with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: DesertHorizon
+          unityVersion: 6000.6.11f1
+          targetPlatform: Android
+          androidExportType: ${{ inputs.build_format == 'aab' && 'androidAppBundle' || 'androidPackage' }}
+          androidTargetSdkVersion: AndroidApiLevel34
+          androidSymbolType: none
+          buildsPath: build
+          buildName: DesertHorizon
+          buildMethod: DesertHorizon.EditorTools.CloudBuildPipeline.PrepareAndBuildAndroid
+          customParameters: -buildFormat ${{ inputs.build_format || 'apk' }}
+
+      - name: Verify Android output
+        working-directory: DesertHorizon
+        shell: bash
+        run: |
+          set -euo pipefail
+          find build/Android -maxdepth 3 -type f -print
+          if [ "${{ inputs.build_format || 'apk' }}" = "aab" ]; then
+            find build/Android -type f -name '*.aab' -size +0c | grep -q .
+          else
+            find build/Android -type f -name '*.apk' -size +0c | grep -q .
+          fi
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DesertHorizon-Android-${{ inputs.build_format || 'apk' }}
+          path: DesertHorizon/build/Android/**/*
+          if-no-files-found: error
+          retention-days: 14
