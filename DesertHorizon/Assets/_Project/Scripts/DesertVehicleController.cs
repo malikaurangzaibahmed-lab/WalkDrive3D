@@ -30,8 +30,10 @@ namespace DesertHorizon
 
         void Update()
         {
-            throttle = Input.GetAxisRaw("Vertical");
-            steer = Input.GetAxisRaw("Horizontal");
+            throttle = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
+                     - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
+            steer = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f)
+                  - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
 
             if (Input.touchCount > 0)
             {
