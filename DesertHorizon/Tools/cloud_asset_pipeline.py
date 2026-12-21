@@ -44,6 +44,12 @@ def fetch_polyhaven(stats):
  stats["Poly Haven CC0 texture maps"]=count
  if count==0: raise RuntimeError("Poly Haven returned no texture maps")
 def convert_glb(stats):
+ source=ROOT/"Assets/_Project/Art/SourceGLB"
+ model_count=sum(1 for _ in source.rglob("*.glb")) if source.exists() else 0
+ if model_count==0:
+  if stats.get("Kenney CC0 GLB models",0)>0: raise RuntimeError("Fetched assets are missing from SourceGLB")
+  print("[factory] No cached GLB models; conversion skipped because asset fetching was disabled")
+  return
  script=ROOT/"Tools/convert_glb_to_fbx.py"
  if not shutil.which("blender"): raise RuntimeError("Blender is required for GLB conversion")
  subprocess.run(["blender","--background","--python",str(script)],check=True)
@@ -56,7 +62,10 @@ def main():
  ap=argparse.ArgumentParser(); ap.add_argument("--skip-fetch",action="store_true")
  ap.add_argument("--mixamo-url",default=""); ap.add_argument("--extra-zip-url",default="")
  args=ap.parse_args(); stats={}
- if not args.skip_fetch: fetch_kenney(stats); fetch_polyhaven(stats)
+ if not args.skip_fetch:
+  fetch_kenney(stats)
+  try: fetch_polyhaven(stats)
+  except Exception as exc: print("[Poly Haven] Optional texture fetch warning: "+str(exc))
  convert_glb(stats)
  lines=["## Desert Horizon Cloud Asset Factory",""]+["- **"+k+":** "+str(v) for k,v in stats.items()]
  lines+=["","Kenney model assets are CC0-1.0. Poly Haven textures are CC0; the live API requires a Powered by Poly Haven credit in the shipped game."]
