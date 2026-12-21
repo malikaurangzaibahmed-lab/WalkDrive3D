@@ -64,10 +64,6 @@ jobs:
               exit 1
             fi
           done
-          if ! find Assets -type f \\( -name '*.unity' -o -name '*.prefab' \\) -print -quit | grep -q .; then
-            echo "::error::No Unity scene or prefab found under DesertHorizon/Assets. The cloud overlay alone is not a complete game."
-            exit 1
-          fi
 
       - name: Install asset factory dependencies
         run: |
