@@ -1,19 +1,16 @@
-# Desert Horizon (Unity)
+# Desert Horizon Unity project (isolated)
 
-This directory is reserved for the separate Unity Android game `com.malik.deserthorizon`.
+This folder is reserved for the Unity 6000.6.11f1 project. The Godot WalkDrive3D project remains at the repository root and is not modified by the Desert Horizon workflow.
 
-The existing Godot project remains at the repository root (`project.godot`, `scenes/`, `scripts/`, and `assets/`). Do not place Unity files at the repository root.
+## Current status
 
-## Required project source
+The Studio Master v4 ZIP is a cloud-factory overlay, not a complete Unity project. It contains scripts and build tooling but does not include the base Unity `Packages/`, `ProjectSettings/`, or playable scene/assets. The Android workflow deliberately checks for those prerequisites and stops with a clear error instead of producing a misleading or empty APK.
 
-The Studio Master v4 Cloud Factory archive is an overlay of 50 files. It supplies scripts, editor tooling, asset-fetch tools, and workflow templates, but it does not include the Unity project foundation (`Packages/`, `ProjectSettings/`, or the base scene/assets). Those source files must be added here before the Android workflow can produce a valid game build.
+## Cloud workflows
 
-## Intended cloud build
+- Repository workflow: `.github/workflows/desert-horizon-android.yml`
+- Unity activation workflow: `.github/workflows/desert-horizon-activate.yml`
 
-- Unity: `6000.6.11f1`
-- Android application ID: `com.malik.deserthorizon`
-- Build: APK
-- Cloud asset factory: enabled
-- Artifact: `DesertHorizon-Android-apk`
+The Android workflow builds from this directory using GameCI's `projectPath: DesertHorizon`. Configure repository Actions secrets `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD` after completing Unity Personal manual activation.
 
-The Unity workflows must use this directory as their working/project path so they cannot affect the Godot game.
+Add the original full Unity project contents (including `Assets/`, `Packages/`, `ProjectSettings/`, and its playable scene) here, then merge the Studio Master overlay. Only then can the APK build proceed.
