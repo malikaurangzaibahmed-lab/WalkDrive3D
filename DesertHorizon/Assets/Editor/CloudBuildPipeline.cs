@@ -134,6 +134,8 @@ namespace DesertHorizon.EditorTools
 
             BuildHud(car);
             AddImportedKenneyProps(rng);
+            AddImportedVehiclesAndSettlement();
+            ApplyPolyHavenSandTexture(sand);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -162,6 +164,49 @@ namespace DesertHorizon.EditorTools
             }
         }
 
+
+        static void AddImportedVehiclesAndSettlement()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Project/Art/ImportedFBX" });
+            var paths = guids.Select(g => AssetDatabase.GUIDToAssetPath(g)).ToArray();
+            var vehicles = paths.Where(p => p.IndexOf("car-kit", StringComparison.OrdinalIgnoreCase) >= 0).Take(5).ToArray();
+            for (int i = 0; i < vehicles.Length; i++)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(vehicles[i]);
+                if (!prefab) continue;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.name = "Kenney CC0 parked vehicle - " + prefab.name;
+                go.transform.position = new Vector3(i % 2 == 0 ? -18f : 18f, 0f, 22f + i * 34f);
+                go.transform.rotation = Quaternion.Euler(0f, i % 2 == 0 ? 90f : -90f, 0f);
+                go.transform.localScale = Vector3.one * 0.8f;
+                foreach (var col in go.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(col);
+            }
+            var buildings = paths.Where(p => p.IndexOf("city-kit-suburban", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                p.IndexOf("building-type", StringComparison.OrdinalIgnoreCase) >= 0).Take(3).ToArray();
+            for (int i = 0; i < buildings.Length; i++)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(buildings[i]);
+                if (!prefab) continue;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.name = "Kenney CC0 roadside settlement - " + prefab.name;
+                go.transform.position = new Vector3(i == 1 ? 34f : -34f, 0f, 95f + i * 24f);
+                go.transform.localScale = Vector3.one * 1.2f;
+                foreach (var col in go.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(col);
+            }
+        }
+
+        static void ApplyPolyHavenSandTexture(Material material)
+        {
+            string[] textures = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Art/PolyHaven/sand_01" });
+            if (textures.Length == 0) return;
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(textures[0]));
+            if (texture)
+            {
+                material.mainTexture = texture;
+                material.mainTextureScale = new Vector2(18f, 18f);
+            }
+        }
+
         static void BuildHud(GameObject car)
         {
             var canvasGo = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -177,7 +222,7 @@ namespace DesertHorizon.EditorTools
             rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
             var text = title.GetComponent<Text>();
             text.text = "DESERT HORIZON   /   OPEN ROAD";
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 34; text.fontStyle = FontStyle.Bold; text.color = new Color(1f, 0.91f, 0.74f);
             text.alignment = TextAnchor.MiddleLeft;
             var hint = new GameObject("Controls", typeof(RectTransform), typeof(Text));
