@@ -232,6 +232,15 @@ namespace DesertHorizon.EditorTools
             hr.offsetMin = Vector2.zero; hr.offsetMax = Vector2.zero;
             var ht = hint.GetComponent<Text>();
             ht.text = "HOLD RIGHT SIDE TO ACCELERATE  •  LEFT / RIGHT EDGES TO STEER";
+            var credit = new GameObject("Asset Credit", typeof(RectTransform), typeof(Text));
+            credit.transform.SetParent(canvasGo.transform, false);
+            var cr = credit.GetComponent<RectTransform>();
+            cr.anchorMin = new Vector2(0.04f, 0.005f); cr.anchorMax = new Vector2(0.5f, 0.04f);
+            cr.offsetMin = Vector2.zero; cr.offsetMax = Vector2.zero;
+            var ct = credit.GetComponent<Text>();
+            ct.text = "KENNEY CC0  •  POWERED BY POLY HAVEN";
+            ct.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); ct.fontSize = 15;
+            ct.color = new Color(1f, 0.91f, 0.74f); ct.alignment = TextAnchor.MiddleLeft;
             ht.font = Resources.GetBuiltinResource<Font>("Arial.ttf"); ht.fontSize = 22;
             ht.color = new Color(1f, 0.91f, 0.74f); ht.alignment = TextAnchor.MiddleLeft;
             var speed = new GameObject("Speed", typeof(RectTransform), typeof(Text));
@@ -250,8 +259,14 @@ namespace DesertHorizon.EditorTools
 
         static Material Mat(string name, Color color, float metallic = 0f, float smooth = 0.35f)
         {
+            const string folder = "Assets/_Project/Materials";
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/_Project", "Materials");
+            string path = folder + "/" + name.Replace(" ", "") + ".mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing) return existing;
             var m = new Material(Shader.Find("Standard"));
             m.name = name; m.color = color; m.SetFloat("_Metallic", metallic); m.SetFloat("_Glossiness", smooth);
+            AssetDatabase.CreateAsset(m, path);
             return m;
         }
         static void Cube(string name, Vector3 pos, Vector3 scale, Material mat)
