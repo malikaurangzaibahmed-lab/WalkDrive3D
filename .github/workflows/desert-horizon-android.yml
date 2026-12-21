@@ -25,6 +25,15 @@ on:
         default: ''
         type: string
 
+  push:
+    branches: [main]
+    paths:
+      - 'DesertHorizon/Assets/**'
+      - 'DesertHorizon/Packages/**'
+      - 'DesertHorizon/ProjectSettings/**'
+      - 'DesertHorizon/Tools/**'
+      - '.github/workflows/desert-horizon-android.yml'
+
 permissions:
   contents: read
 
